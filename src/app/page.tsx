@@ -1,42 +1,40 @@
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  ClipboardCheck,
-  FileText,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, GraduationCap, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { weeks } from "@/content/weeks";
+import { CourseCard } from "@/components/courses/course-card";
+import { SaeCaseCard } from "@/components/courses/sae-case-card";
+import { getRecommendedCourses, getShortCourses } from "@/content/courses";
+import { saeCases } from "@/content/sae-cases";
 
 export default function Home() {
+  const recommended = getRecommendedCourses().slice(0, 3);
+  const quick = getShortCourses().slice(0, 4);
+
   return (
     <div>
       <section className="border-b border-line bg-surface">
-        <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 lg:px-6">
           <div className="max-w-4xl">
-            <p className="font-mono text-sm text-accent-strong">Préparation BUT Informatique</p>
+            <p className="font-mono text-sm text-accent-strong">BUT Informatique à la demande</p>
             <h1 className="mt-3 text-5xl font-semibold tracking-normal text-foreground">
-              Parcours de préparation
+              Choisis un cours et apprends maintenant
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
-              Avance semaine par semaine : fondamentaux Python, données, SQL, web, qualité de code, sécurité et projet final.
+              Lance une notion précise quand tu as le temps : terminal, Python, CSV, SQL, HTTP, UX ou préparation SAE.
+              Les anciennes semaines restent disponibles, mais le cœur du site devient une bibliothèque interactive.
             </p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/week"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
-            >
+            <Link href="/learn" className="interactive-button inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover">
               <BookOpen size={18} aria-hidden="true" />
-              Voir les semaines
+              Lancer un cours
             </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-background px-4 text-sm font-semibold hover:bg-surface-muted"
-            >
+            <Link href="/sae" className="interactive-button inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-background px-4 text-sm font-semibold hover:bg-surface-muted">
+              <Sparkles size={18} aria-hidden="true" />
+              Me préparer aux SAE
+            </Link>
+            <Link href="/dashboard" className="interactive-button inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-background px-4 text-sm font-semibold hover:bg-surface-muted">
               <CheckCircle2 size={18} aria-hidden="true" />
-              Voir la progression
+              Reprendre où j&apos;en étais
             </Link>
           </div>
         </div>
@@ -45,88 +43,68 @@ export default function Home() {
       <section className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-6">
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-sm text-muted-foreground">Parcours</p>
-            <h2 className="text-2xl font-semibold text-foreground">Les semaines</h2>
+            <p className="font-mono text-sm text-muted-foreground">Recommandé</p>
+            <h2 className="text-2xl font-semibold text-foreground">Cours pour démarrer proprement</h2>
           </div>
-          <Link
-            href="/week"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-accent-strong hover:text-accent"
-          >
-            Tout ouvrir
+          <Link href="/learn" className="inline-flex items-center gap-2 text-sm font-semibold text-accent-strong hover:text-accent">
+            Tous les cours
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
-
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          {weeks.map((week) => (
-            <Link
-              key={week.id}
-              href={`/week/${week.id}`}
-              className="group rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-accent-soft font-mono text-sm font-semibold text-accent-strong">
-                  {week.weekNumber}
-                </span>
-                <ArrowRight size={17} className="text-muted-foreground transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-foreground">{week.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{week.subtitle}</p>
-              <p className="mt-4 font-mono text-xs text-muted-foreground">{week.days.length} jours</p>
-            </Link>
+        <div className="grid gap-4 md:grid-cols-3">
+          {recommended.map((course) => (
+            <CourseCard key={course.id} course={course} />
           ))}
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 lg:px-6">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <QuickLink href="/project" icon={FileText} title="Projets" text="Un mini-projet par semaine." />
-          <QuickLink href="/checkpoint" icon={ClipboardCheck} title="Bilans" text="Un contrôle final par semaine." />
-          <QuickLink href="/corrections" icon={ShieldCheck} title="Corrections" text="Toutes les solutions au même endroit." />
-          <QuickLink href="/library" icon={BookOpen} title="Fiches" text="Les rappels essentiels à relire." />
+      <section className="mx-auto w-full max-w-7xl px-4 pb-8 lg:px-6">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <QuickLink href="/learn" icon={BookOpen} title="Cours courts" text="Des modules de 10 à 35 minutes." />
+          <QuickLink href="/catalog" icon={FileText} title="Catalogue" text="Tous les cours par domaine." />
+          <QuickLink href="/sae" icon={GraduationCap} title="Préparation SAE" text="Cas pratiques inspirés et reformulés." />
+          <QuickLink href="/review" icon={Clock} title="Points faibles" text="Réviser ce qui bloque." />
+          <QuickLink href="/week" icon={ArrowRight} title="Ancien parcours" text="Semaines gardées en compatibilité." />
         </div>
       </section>
 
-      <section className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10 lg:grid-cols-[0.8fr_1.2fr] lg:px-6">
-          <div>
-            <p className="font-mono text-sm text-muted-foreground">Objectifs</p>
-            <h2 className="mt-2 text-2xl font-semibold text-foreground">Ce que tu vas construire</h2>
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
+          <div className="mb-5">
+            <p className="font-mono text-sm text-muted-foreground">Mode pas le temps</p>
+            <h2 className="text-2xl font-semibold text-foreground">J&apos;ai 10 à 20 minutes</h2>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {weeks.flatMap((week) => week.objectives.slice(0, 2)).map((objective) => (
-              <div
-                key={objective}
-                className="rounded-lg border border-line bg-background p-4 text-sm leading-6 text-muted-foreground"
-              >
-                {objective}
-              </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {quick.map((course) => (
+              <Link key={course.id} href={`/learn/${course.slug}`} className="interactive-button rounded-lg border border-line bg-background p-4 hover:bg-surface-muted">
+                <p className="font-semibold text-foreground">{course.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{course.estimatedMinutes} min</p>
+              </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
+        <div className="mb-5">
+          <p className="font-mono text-sm text-muted-foreground">Projets réalistes</p>
+          <h2 className="text-2xl font-semibold text-foreground">Préparation SAE</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {saeCases.slice(0, 3).map((saeCase) => (
+            <SaeCaseCard key={saeCase.id} saeCase={saeCase} />
+          ))}
         </div>
       </section>
     </div>
   );
 }
 
-function QuickLink({
-  href,
-  icon: Icon,
-  title,
-  text,
-}: {
-  href: string;
-  icon: typeof BookOpen;
-  title: string;
-  text: string;
-}) {
+function QuickLink({ href, icon: Icon, title, text }: { href: string; icon: typeof BookOpen; title: string; text: string }) {
   return (
-    <Link
-      href={href}
-      className="group rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent"
-    >
+    <Link href={href} className="content-card group rounded-lg border border-line bg-surface p-5 shadow-sm hover:border-accent">
       <div className="flex items-center justify-between gap-3">
-        <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-strong">
+        <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent-strong">
           <Icon size={20} aria-hidden="true" />
         </span>
         <ArrowRight size={17} className="text-muted-foreground transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true" />

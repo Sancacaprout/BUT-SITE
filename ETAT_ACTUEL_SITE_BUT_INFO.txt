@@ -1,0 +1,593 @@
+ETAT ACTUEL DU SITE BUT INFO
+Date de synthese : 1 aout 2026
+Projet local : C:\BUT Site
+URL publique verifiee : https://but-site.vercel.app
+Statut URL publique au moment de la synthese : HTTP 200
+
+IMPORTANT
+Le site public Vercel a ete deploye depuis l'etat local du dossier C:\BUT Site.
+Cependant, GitHub n'a pas pu etre resynchronise lors des dernieres modifications, car l'integration GitHub a refuse l'ecriture avec l'erreur :
+Resource not accessible by integration.
+
+Consequence :
+- Vercel est a jour avec les corrections locales.
+- Le dossier local C:\BUT Site contient les modifications les plus recentes.
+- Le depot GitHub peut etre en retard.
+- Si quelqu'un redeploie depuis GitHub sans recuperer les fichiers locaux, il risque d'ecraser certaines ameliorations.
+
+============================================================
+1. OBJECTIF GENERAL DU SITE
+============================================================
+
+Le site est une plateforme d'apprentissage pour demarrer un BUT Informatique.
+Il sert a apprendre progressivement les bases : terminal Linux, Python, fichiers, listes, dictionnaires, fonctions, Git, SQL, HTML/CSS/JavaScript, API, authentification, tests, qualite de code et deploiement.
+
+L'objectif pedagogique est que l'utilisateur puisse apprendre directement sur le site, avec :
+- des semaines structurees ;
+- des jours de travail ;
+- des cours ;
+- des exercices ;
+- des indices progressifs ;
+- des corrections separees ;
+- des bilans/checkpoints ;
+- des fiches de revision ;
+- un terminal Linux simule ;
+- un mini terminal Python / atelier code ;
+- une progression sauvegardee.
+
+============================================================
+2. STACK TECHNIQUE
+============================================================
+
+Framework :
+- Next.js 16.2.10
+- React 19.2.4
+- TypeScript
+- Tailwind CSS 4
+
+Librairies principales :
+- lucide-react pour les icones
+- zod pour valider l'etat de progression
+- @supabase/supabase-js pour la synchronisation cloud
+
+Scripts disponibles :
+- npm run dev : lance le site en local
+- npm run build : build production
+- npm run start : lance le build
+- npm run lint : ESLint
+- npm run test:terminal : tests du simulateur terminal
+
+============================================================
+3. PAGES PRINCIPALES
+============================================================
+
+Le site contient notamment :
+
+- / : accueil reorganise autour du parcours complet
+- /dashboard : tableau de bord de progression
+- /week : liste des semaines
+- /week/[weekId] : page d'une semaine
+- /week/[weekId]/day/[dayId] : page d'un jour precis
+- /corrections : navigateur de corrections detaillees
+- /project : liste des projets
+- /project/[weekId] : projet de la semaine
+- /checkpoint : liste des bilans
+- /checkpoint/[weekId] : bilan d'une semaine
+- /library : fiches de revision
+- /review : espace de revision
+- /search : recherche dans le contenu
+- /resources : ressources
+- /settings : reglages utilisateur
+
+Il existe aussi d'anciennes routes statiques de compatibilite :
+- /checkpoint/week-1
+- /project/week-1
+
+============================================================
+4. CONTENU PEDAGOGIQUE
+============================================================
+
+Le site contient actuellement 5 semaines.
+
+Semaine 1 :
+- Terminal, installation, reperage, commandes Linux, bases Python, conditions, boucles.
+- C'est la semaine la plus travaillee cote terminal simule.
+
+Semaine 2 :
+- Fichiers Python, lecture/ecriture, listes, dictionnaires, fonctions, Git, mini-projet notes.
+
+Semaine 3 :
+- SQL, tables, SELECT, WHERE, ORDER BY, JOIN, HTML, CSS, DOM, JavaScript, reseau, securite.
+
+Semaine 4 :
+- Modules Python, imports, gestion d'erreurs, tests, algorithmes, qualite de code, projet notes-analyzer.
+
+Semaine 5 :
+- JSON, API, CRUD, authentification, autorisation, RLS, deploiement, variables d'environnement, logs, projet final.
+
+Fichiers de contenu principaux :
+- src/content/week-1.ts
+- src/content/weeks-extra.ts
+- src/content/weeks-more.ts
+- src/content/weeks.ts
+- src/content/course-enrichment.ts
+- src/content/guidance.ts
+- src/content/glossary.ts
+- src/content/resources.ts
+
+============================================================
+5. COURS ENRICHIS
+============================================================
+
+Un systeme d'enrichissement automatique des cours a ete ajoute dans :
+src/content/course-enrichment.ts
+
+Principe :
+- Le site lit les titres, themes, exercices, competences, indices et erreurs frequentes.
+- Il detecte les notions importantes via des mots-cles.
+- Il ajoute automatiquement des blocs "Preparer les exercices" dans les cours du matin.
+
+Blocs de cours enrichis actuellement disponibles :
+- Commandes Linux indispensables
+- Python : variables, affichage et saisie
+- Conditions : decider proprement
+- Boucles : repeter sans copier-coller
+- Fonctions : decouper et reutiliser
+- Chaines et listes
+- Fichiers Python
+- Dictionnaires
+- Git
+- SQL
+- Web : HTML, CSS et JavaScript
+- Python solide : modules, erreurs et tests
+- Algorithmes et qualite de code
+- Projet web : JSON, API, droits et production
+
+But de cette logique :
+- Eviter que l'exercice demande une notion qui n'a pas ete expliquee.
+- Par exemple, les cours expliquent maintenant mkdir, echo, cat, cp, mv, rm avant de les demander dans le terminal.
+
+Limite :
+- C'est un enrichissement par mots-cles, pas une vraie analyse semantique.
+- Il peut encore ajouter un bloc trop general si les mots-cles sont trop larges.
+
+============================================================
+6. EXERCICES
+============================================================
+
+Chaque exercice affiche :
+- le jour ;
+- la difficulte ;
+- le temps estime ;
+- le titre ;
+- la consigne ;
+- les competences ;
+- le contexte ;
+- l'utilite ;
+- l'aide rapide ;
+- les erreurs frequentes ;
+- un acces direct a la correction ;
+- un espace de pratique.
+
+L'utilisateur peut marquer un exercice comme :
+- Reussi
+- A revoir
+- Non compris
+
+Ces etats sont sauvegardes dans la progression.
+
+============================================================
+7. CORRECTIONS
+============================================================
+
+La page /corrections contient les solutions detaillees.
+Les corrections sont separees des exercices pour eviter le spoil automatique.
+
+Fonctionnalites :
+- recherche dans les corrections ;
+- filtre par jour ;
+- revelation manuelle ;
+- liens directs depuis chaque exercice vers la bonne correction via un parametre focus et une ancre.
+
+Objectif :
+- L'utilisateur tente l'exercice, demande des indices si besoin, puis compare avec la correction.
+
+============================================================
+8. TERMINAL LINUX SIMULE
+============================================================
+
+Le site contient un terminal Linux simule dans le navigateur.
+Fichiers principaux :
+- src/lib/terminal-simulator.ts
+- src/lib/terminal-validation.ts
+- src/components/learning/practice-lab.tsx
+- tests/terminal-simulator.test.ts
+
+Etat initial :
+- cwd = /home/student
+- dossiers de base :
+  - /
+  - /home
+  - /home/student
+
+Commandes supportees :
+- pwd
+- ls
+- dir
+- cd
+- mkdir
+- touch
+- echo
+- cat
+- type
+- cp
+- mv
+- rm
+- rmdir
+- man
+- git
+- help
+- clear
+- cls
+
+Details importants :
+- Le parseur separe command et args.
+- Les guillemets simples et doubles sont geres pour des cas simples.
+- Les redirections echo > et echo >> sont gerees.
+- Les chemins relatifs, absolus, ., .., ~, / sont geres.
+- Les chemins qui remontent au-dessus de / restent bloques a /.
+- ls supporte -l, -a, -la.
+- mkdir supporte -p.
+- rmdir supprime uniquement un dossier vide.
+- rm protege /, /home et /home/student dans le simulateur.
+
+Bugs corriges dans le terminal :
+- ls ne doit plus etre interprete comme un chemin /home/student/ls.
+- ls -l, ls -a, ls -la ne doivent plus traiter les options comme des chemins.
+- mkdir detecte les doublons.
+- touch ne peut plus remplacer un dossier par un fichier.
+- echo ne peut plus ecrire dans un dossier comme si c'etait un fichier.
+- mkdir -p verifie le cas ou un parent existe deja comme fichier.
+- rm refuse les options inconnues.
+- cd refuse les arguments en trop.
+- cat dossier indique que c'est un dossier.
+- mv deplace correctement un dossier avec ses enfants.
+- rmdir a ete ajoute.
+
+Validation pedagogique terminal :
+- L'exercice d1-b valide maintenant une structure exacte :
+  - ~/but-prepa
+  - ~/but-prepa/00_admin
+  - ~/but-prepa/01_python_algo
+  - ~/but-prepa/02_linux
+- Les faux noms comme 02-linux ne valident pas 02_linux.
+- Un fichier ne valide pas un dossier.
+- Le mauvais emplacement ne valide pas l'objectif.
+
+Changement UX important :
+- Avant, le terminal affichait trop vite "objectif pas fait" apres une commande normale comme pwd.
+- Maintenant, les commandes intermediaires sont acceptees sans afficher d'echec automatique.
+- Le site valide automatiquement seulement quand l'objectif est reussi.
+- Sinon, l'utilisateur peut cliquer sur "Verifier l'objectif" quand il pense avoir fini.
+
+Limites restantes du terminal :
+- Ce n'est pas un vrai Bash.
+- Pas de pipes.
+- Pas de glob avancé avec *.
+- Pas de permissions Linux reelles.
+- Pas de variables shell.
+- Pas de vraie execution de programmes externes.
+- Git est simule avec quelques commandes seulement.
+- Le systeme de fichiers virtuel est en memoire dans l'exercice.
+
+============================================================
+9. TERMINAL PYTHON / ATELIER CODE
+============================================================
+
+Le composant PracticeLab choisit un mode selon l'exercice :
+- terminal
+- python
+- code
+
+Mode Python :
+- textarea de code ;
+- entrees de test une par ligne ;
+- mini-runner simple qui interprete quelques cas basiques ;
+- validation par presence de notions attendues.
+
+Ce que le mini-runner Python peut faire partiellement :
+- variables simples ;
+- input ;
+- print ;
+- int ;
+- float ;
+- str ;
+- expressions simples.
+
+Limites du mini-runner Python :
+- Ce n'est pas un interpreteur Python complet.
+- Les boucles, fonctions complexes, imports, fichiers et exceptions ne sont pas vraiment executes comme Python.
+- La validation est surtout pedagogique et structurelle.
+
+============================================================
+10. PROGRESSION ET SAUVEGARDE
+============================================================
+
+La progression est geree par :
+src/lib/progress/progress-store.tsx
+
+Etat sauvegarde :
+- cours revus
+- statuts des exercices
+- indices reveles
+- scores de quiz
+- notes utilisateur
+- file de revision
+- derniere activite
+- reglages utilisateur
+
+Stockage local :
+- localStorage
+- cle : but-info-progress-v1
+
+Synchronisation cloud :
+- Supabase est utilise si les variables d'environnement sont presentes.
+- Le client Supabase est dans src/lib/supabase/client.ts.
+- La table utilisee est learning_state.
+- L'utilisateur est connecte anonymement via Supabase Auth si aucune session n'existe.
+- L'etat local et cloud sont fusionnes.
+- Les sauvegardes cloud sont debouncees avec un delai d'environ 500 ms.
+
+Variables attendues :
+- NEXT_PUBLIC_SUPABASE_URL
+- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ou NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+Limite / point sensible :
+- Comme il s'agit de variables NEXT_PUBLIC, la cle doit rester une cle publique/anon/publishable, jamais une service_role.
+- La securite depend des policies RLS Supabase cote base.
+
+============================================================
+11. REGLAGES ET ACCESSIBILITE
+============================================================
+
+La page /settings permet :
+- theme systeme / clair / sombre ;
+- taille de texte normal / large / xl ;
+- messages motivationnels ;
+- reset de progression.
+
+Le mode sombre a ete retravaille :
+- couleurs plus contrastees ;
+- cartes moins trop claires ;
+- statuts Reussi / A revoir / Non compris plus lisibles ;
+- variables CSS separees pour success, warning, danger, code, accent.
+
+Accessibilite :
+- focus-visible ajoute dans globals.css ;
+- animations reduites si prefers-reduced-motion: reduce ;
+- icones lucide avec aria-hidden quand decoratives ;
+- textes de boutons explicites.
+
+============================================================
+12. MICRO-ANIMATIONS
+============================================================
+
+Animations ajoutees :
+- effet de pression au clic sur boutons et liens interactifs ;
+- apparition douce des cartes ;
+- apparition douce des messages de validation ;
+- glow de reussite ;
+- petite vibration visuelle pour A revoir / Non compris ou objectif incomplet ;
+- apparition progressive des lignes du terminal ;
+- focus du terminal plus visible.
+
+Fichier principal :
+- src/app/globals.css
+
+Classes ajoutees :
+- interactive-button
+- content-card
+- feedback-card
+- feedback-success
+- feedback-warning
+- terminal-line-enter
+- terminal-input
+
+Respect accessibilite :
+- prefers-reduced-motion desactive quasiment les animations.
+
+============================================================
+13. DESIGN GENERAL ACTUEL
+============================================================
+
+Le site est plutot une application educative qu'une landing page.
+Il utilise :
+- header sticky ;
+- navigation principale avec icones ;
+- cartes de contenu ;
+- panneaux de cours ;
+- details/summary pour cacher les explications longues ;
+- badges de competences ;
+- corrections revelables ;
+- dashboard de progression ;
+- couleurs adaptees au theme clair/sombre.
+
+La navigation a ete rendue plus stylisee que du HTML brut.
+Les pages projet ont ete allegees avec moins de texte visible directement.
+Les textes d'aide longs sont souvent places dans des blocs repliables.
+
+============================================================
+14. TESTS ET VERIFICATIONS
+============================================================
+
+Tests ajoutes :
+- tests/terminal-simulator.test.ts
+
+La suite couvre :
+- parsing
+- espaces avant/apres
+- espaces multiples
+- commande inconnue
+- options
+- chemins absolus et relatifs
+- pwd
+- cd
+- mkdir
+- ls
+- touch
+- echo
+- cat
+- rm
+- rmdir
+- reset equivalent
+- validation pedagogique
+- sequences completes de commandes
+
+Dernieres verifications realisees apres les modifications :
+- tests terminal OK
+- eslint OK
+- tsc --noEmit OK
+- next build OK
+- Vercel production OK
+- URL publique HTTP 200 OK
+
+============================================================
+15. FICHIERS IMPORTANTS POUR MODIFICATIONS FUTURES
+============================================================
+
+Structure / contenu :
+- src/content/week-1.ts
+- src/content/weeks-extra.ts
+- src/content/weeks-more.ts
+- src/content/weeks.ts
+- src/content/course-enrichment.ts
+- src/content/guidance.ts
+- src/content/glossary.ts
+- src/content/resources.ts
+
+Pages :
+- src/app/page.tsx
+- src/app/week/page.tsx
+- src/app/week/[weekId]/page.tsx
+- src/app/week/[weekId]/day/[dayId]/page.tsx
+- src/app/corrections/page.tsx
+- src/app/project/page.tsx
+- src/app/project/[weekId]/page.tsx
+- src/app/checkpoint/page.tsx
+- src/app/checkpoint/[weekId]/page.tsx
+- src/app/dashboard/page.tsx
+- src/app/library/page.tsx
+- src/app/review/page.tsx
+- src/app/search/page.tsx
+- src/app/settings/page.tsx
+
+Composants UX :
+- src/components/layout/app-shell.tsx
+- src/components/learning/day-learning-page.tsx
+- src/components/learning/exercise-card.tsx
+- src/components/learning/practice-lab.tsx
+- src/components/learning/lesson-card.tsx
+- src/components/learning/hint-reveal.tsx
+- src/components/learning/corrections-browser.tsx
+- src/components/learning/correction-panel.tsx
+- src/components/learning/project-client.tsx
+- src/components/learning/checkpoint-client.tsx
+- src/components/progress/dashboard-client.tsx
+- src/components/progress/settings-client.tsx
+
+Logique :
+- src/lib/terminal-simulator.ts
+- src/lib/terminal-validation.ts
+- src/lib/progress/progress-store.tsx
+- src/lib/supabase/client.ts
+
+Styles :
+- src/app/globals.css
+
+Tests :
+- tests/terminal-simulator.test.ts
+
+============================================================
+16. LIMITES GENERALES ACTUELLES
+============================================================
+
+1. GitHub pas synchronise
+Le site Vercel est a jour, mais GitHub peut etre en retard.
+Il faut synchroniser les fichiers locaux vers GitHub avant de faire des modifications profondes via le depot distant.
+
+2. Terminal simule, pas vrai Linux
+Le terminal est tres utile pour apprendre, mais il ne remplace pas un vrai shell Linux.
+
+3. Python simule tres limite
+Le mode Python aide a apprendre, mais ce n'est pas un vrai runtime Python complet.
+
+4. Validation parfois heuristique
+Pour beaucoup d'exercices hors terminal semaine 1, la validation repose sur des mots-cles ou notions detectees, pas sur une execution complete du code.
+
+5. Enrichissement de cours par mots-cles
+Le systeme est utile, mais peut encore manquer de finesse.
+
+6. Supabase depend du schema et des RLS
+Le code client attend une table learning_state fonctionnelle et des policies correctes.
+
+============================================================
+17. IDEES DE MODIFICATIONS PROFONDES POSSIBLES
+============================================================
+
+Pistes pertinentes pour la suite :
+
+1. Creer un vrai moteur d'objectifs par exercice
+Chaque exercice pourrait definir :
+- commandes attendues ;
+- fichiers attendus ;
+- dossiers attendus ;
+- contenu attendu ;
+- ordre approximatif ;
+- erreurs utiles ;
+- message de progression par etape.
+
+2. Ajouter une checklist dynamique dans le terminal
+Exemple :
+- Etape 1 : taper pwd
+- Etape 2 : creer but-prepa
+- Etape 3 : entrer dans but-prepa
+- Etape 4 : creer 00_admin, 01_python_algo, 02_linux
+Chaque etape pourrait se cocher automatiquement.
+
+3. Ameliorer le mini-runner Python
+Options :
+- utiliser Pyodide pour executer du vrai Python dans le navigateur ;
+- ou garder un validateur pedagogique mais plus explicite.
+
+4. Ajouter un vrai systeme de parcours adaptatif
+Si l'utilisateur marque "Non compris", le site pourrait proposer :
+- rappel de cours ;
+- mini-exercice plus simple ;
+- correction guidee ;
+- revision ajoutee automatiquement.
+
+5. Revoir le design des pages jour
+Certaines sections peuvent encore etre simplifiees :
+- moins de blocs visibles en meme temps ;
+- plus de contenus repliables ;
+- meilleure hierarchie visuelle ;
+- progression par etapes.
+
+6. Synchroniser GitHub proprement
+Priorite technique :
+- recuperer les fichiers locaux ;
+- commit ;
+- push sur GitHub ;
+- verifier que Vercel redeploie depuis GitHub sans perdre les changements.
+
+============================================================
+18. RESUME COURT POUR CHATGPT
+============================================================
+
+Ce projet est un site Next.js/React/Tailwind pour apprendre les bases du BUT Informatique.
+Il contient 5 semaines de cours, exercices, corrections, bilans, fiches, progression, recherche, projets et reglages.
+Il integre un terminal Linux simule avec commandes de base et validation pedagogique, ainsi qu'un atelier Python/code simplifie.
+La progression est sauvegardee localement et peut etre synchronisee avec Supabase via une table learning_state et une connexion anonyme.
+Le mode sombre, les statuts d'exercices, les corrections et les micro-animations ont ete retravailles.
+Le site public https://but-site.vercel.app repond en HTTP 200 au moment de cette synthese.
+Attention : les modifications recentes sont dans le dossier local C:\BUT Site et peuvent ne pas etre totalement synchronisees avec GitHub.

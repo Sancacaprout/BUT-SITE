@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Code2, Play, RotateCcw, Terminal, XCircle } from "lucide-react";
+import { CheckCircle2, Code2, Play, RotateCcw, SearchCheck, Terminal, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Exercise } from "@/content/week-1";
 import { useProgress } from "@/lib/progress/progress-store";
@@ -13,15 +13,9 @@ import {
   type FsEntry,
   type TerminalState,
 } from "@/lib/terminal-simulator";
+import { validateTerminalExercise, type ValidationResult } from "@/lib/terminal-validation";
 
 type LabMode = "terminal" | "python" | "code";
-
-type ValidationResult = {
-  ok: boolean;
-  title: string;
-  message: string;
-  missing?: string[];
-};
 
 const terminalTerms = [
   "terminal",
@@ -84,6 +78,7 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
   const [inputs, setInputs] = useState(state.notes[`lab-inputs-${exercise.id}`] ?? "Thomas\n18\n12\n5");
   const [output, setOutput] = useState("");
   const [validation, setValidation] = useState<ValidationResult | null>(null);
+  const [terminalProgress, setTerminalProgress] = useState("Tape une commande : le site valide automatiquement quand l'objectif est atteint.");
 
   const labTitle = mode === "terminal" ? "Terminal Linux prêt" : mode === "python" ? "Terminal Python" : "Atelier code";
   const LabIcon = mode === "terminal" ? Terminal : Code2;
@@ -106,7 +101,20 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
     const next = executeTerminalCommand(terminalState, trimmed);
     setTerminalState(next);
     setCommand("");
-    markIfDone(validateTerminalExercise(exercise, next));
+    const result = validateTerminalExercise(exercise, next);
+    if (result.ok) {
+      markIfDone(result);
+      setTerminalProgress("Objectif validé. Tu peux passer à l'exercice suivant.");
+    } else {
+      setValidation(null);
+      setTerminalProgress("Commande enregistrée. Continue les étapes, puis vérifie quand tu penses avoir fini.");
+    }
+  }
+
+  function checkTerminalGoal() {
+    const result = validateTerminalExercise(exercise, terminalState);
+    markIfDone(result);
+    setTerminalProgress(result.ok ? "Objectif validé." : "Objectif pas encore complet. Regarde les éléments manquants ci-dessous.");
   }
 
   function runCode() {
@@ -159,7 +167,7 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
         <button
           type="button"
           onClick={resetLab}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-xs font-medium text-code-foreground hover:bg-white/10"
+          className="interactive-button inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-xs font-medium text-code-foreground hover:bg-white/10"
         >
           <RotateCcw size={15} aria-hidden="true" />
           Réinitialiser
@@ -170,14 +178,22 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
         <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_250px]">
           <div className="min-h-[300px] p-4">
             <div className="max-h-[360px] overflow-auto rounded-md bg-black/25 p-3 font-mono text-sm leading-6">
-              {terminalState.transcript.map((line, index) => (
-                <div key={`${line}-${index}`} className={line.startsWith("$") ? "text-emerald-200" : "text-code-foreground/85"}>
-                  {line || " "}
-                </div>
-              ))}
+              {terminalState.transcript.map((line, index) => {
+                const recent = index >= terminalState.transcript.length - 2;
+                return (
+                  <div
+                    key={`${line}-${index}`}
+                    className={`${recent ? "terminal-line-enter" : ""} ${
+                      line.startsWith("$") ? "text-emerald-200" : "text-code-foreground/85"
+                    }`}
+                  >
+                    {line || " "}
+                  </div>
+                );
+              })}
             </div>
             <form
-              className="mt-3 flex items-center gap-2 rounded-md border border-white/15 bg-black/25 px-3 py-2 font-mono text-sm"
+              className="terminal-input mt-3 flex items-center gap-2 rounded-md border border-white/15 bg-black/25 px-3 py-2 font-mono text-sm"
               onSubmit={(event) => {
                 event.preventDefault();
                 runCommand(command);
@@ -194,7 +210,13 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
               />
             </form>
           </div>
-          <LabChecklist checks={checks} validation={validation} onNext={goNext} />
+          <LabChecklist
+            checks={checks}
+            validation={validation}
+            progressMessage={terminalProgress}
+            onCheck={checkTerminalGoal}
+            onNext={goNext}
+          />
         </div>
       ) : (
         <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_270px]">
@@ -226,7 +248,7 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
               <button
                 type="button"
                 onClick={runCode}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-accent px-3 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+                className="interactive-button inline-flex h-9 items-center justify-center gap-2 rounded-md bg-accent px-3 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
               >
                 <Play size={16} aria-hidden="true" />
                 Tester
@@ -248,10 +270,14 @@ export function PracticeLab({ exercise }: { exercise: Exercise }) {
 function LabChecklist({
   checks,
   validation,
+  progressMessage,
+  onCheck,
   onNext,
 }: {
   checks: string[];
   validation: ValidationResult | null;
+  progressMessage?: string;
+  onCheck?: () => void;
   onNext: () => void;
 }) {
   return (
@@ -270,12 +296,23 @@ function LabChecklist({
         </ul>
       </details>
 
+      {onCheck ? (
+        <button
+          type="button"
+          onClick={onCheck}
+          className="interactive-button mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/8 px-3 text-xs font-semibold text-code-foreground hover:bg-white/12"
+        >
+          <SearchCheck size={15} aria-hidden="true" />
+          Vérifier l&apos;objectif
+        </button>
+      ) : null}
+
       {validation ? (
         <div
-          className={`mt-4 rounded-md border p-3 text-sm ${
+          className={`feedback-card mt-4 rounded-md border p-3 text-sm ${
             validation.ok
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100"
-              : "border-amber-400/40 bg-amber-400/10 text-amber-100"
+              ? "feedback-success border-emerald-500/40 bg-emerald-500/10 text-emerald-100"
+              : "feedback-warning border-amber-400/40 bg-amber-400/10 text-amber-100"
           }`}
         >
           <div className="flex items-center gap-2 font-semibold">
@@ -294,15 +331,15 @@ function LabChecklist({
             <button
               type="button"
               onClick={onNext}
-              className="mt-3 inline-flex h-8 items-center justify-center rounded-md bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"
+              className="interactive-button mt-3 inline-flex h-8 items-center justify-center rounded-md bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"
             >
               Passer au suivant
             </button>
           ) : null}
         </div>
       ) : (
-        <p className="mt-4 rounded-md border border-white/10 bg-white/5 p-3 text-xs leading-5 text-code-foreground/70">
-          Lance une commande ou teste ton code. Le site te dira si l’exercice est validé.
+        <p className="feedback-card mt-4 rounded-md border border-white/10 bg-white/5 p-3 text-xs leading-5 text-code-foreground/70">
+          {progressMessage ?? "Lance une commande ou teste ton code. Le site te dira si l’exercice est validé."}
         </p>
       )}
     </aside>
@@ -400,71 +437,6 @@ function createInitialTerminalState(exercise: Exercise): TerminalState {
     transcript: base.transcript,
     history: base.history,
   };
-}
-
-function validateTerminalExercise(exercise: Exercise, state: TerminalState): ValidationResult {
-  const hasCommand = (command: string) => state.history.some((item) => item.trim().startsWith(command));
-  const hasDir = (path: string) => state.entries[normalizePath(path, "/home/student")]?.type === "dir";
-  const hasFile = (path: string, includes?: string[]) => {
-    const entry = state.entries[normalizePath(path, "/home/student")];
-    return entry?.type === "file" && (!includes || includes.every((part) => entry.content.includes(part)));
-  };
-
-  let ok = false;
-  const missing: string[] = [];
-
-  switch (exercise.id) {
-    case "d1-a":
-      ok = hasCommand("pwd");
-      if (!ok) missing.push("Tape `pwd` pour afficher le dossier courant.");
-      break;
-    case "d1-b":
-      ok = hasDir("~/but-prepa/00_admin") && hasDir("~/but-prepa/01_python_algo") && hasDir("~/but-prepa/02_linux");
-      if (!ok) missing.push("Crée `but-prepa`, puis `00_admin`, `01_python_algo`, `02_linux` dedans.");
-      break;
-    case "d1-c":
-      ok = state.cwd.endsWith("/but-prepa/02_linux") && hasCommand("cd");
-      if (!ok) missing.push("Place-toi dans `~/but-prepa/02_linux` avec des chemins relatifs.");
-      break;
-    case "d1-d":
-      ok = hasFile("~/but-prepa/02_linux/commandes/commandes.txt", ["pwd", "ls", "cd"]);
-      if (!ok) missing.push("Crée `commandes.txt` avec les lignes `pwd`, `ls`, `cd`.");
-      break;
-    case "d1-e":
-      ok = hasFile("~/but-prepa/02_linux/commandes/mes_commandes.txt") && !hasFile("~/but-prepa/02_linux/commandes/commandes_backup.txt");
-      if (!ok) missing.push("Copie puis renomme la sauvegarde en `mes_commandes.txt`.");
-      break;
-    case "d1-f":
-      ok = hasFile("~/but-prepa/02_linux/commandes/archives/mes_commandes.txt");
-      if (!ok) missing.push("Déplace `mes_commandes.txt` dans le dossier `archives`.");
-      break;
-    case "d1-g":
-      ok = hasFile("~/but-prepa/jour_test/b/copie_note.txt");
-      if (!ok) missing.push("Depuis `b`, copie `../a/note.txt` vers `copie_note.txt`.");
-      break;
-    case "d1-h":
-      ok = !hasDir("~/but-prepa/jour_test") && hasCommand("rm");
-      if (!ok) missing.push("Supprime seulement `jour_test` avec `rm -r`.");
-      break;
-    case "d1-bonus":
-      ok = hasCommand("man rm") && hasFile("~/but-prepa/00_admin/checklists/reponse.txt");
-      if (!ok) missing.push("Consulte `man rm`, puis écris une réponse dans `reponse.txt`.");
-      break;
-    default:
-      ok = getRequiredTerminalCommands(exercise).every((command) => hasCommand(command));
-      if (!ok) missing.push("Utilise les commandes clés de l’exercice dans le terminal simulé.");
-  }
-
-  return ok
-    ? { ok: true, title: "Exercice validé", message: "Bien joué. L’état attendu est présent dans le simulateur." }
-    : { ok: false, title: "Pas encore", message: "Il manque encore une étape pour valider l’exercice.", missing };
-}
-
-function getRequiredTerminalCommands(exercise: Exercise) {
-  const text = `${exercise.statement} ${exercise.skills.join(" ")}`.toLowerCase();
-  return ["pwd", "ls", "cd", "mkdir", "cp", "mv", "rm", "cat", "echo", "git"]
-    .filter((command) => text.includes(command))
-    .slice(0, 3);
 }
 
 function validateCodeExercise(exercise: Exercise, code: string, output: string): ValidationResult {

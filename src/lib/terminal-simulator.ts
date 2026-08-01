@@ -11,7 +11,7 @@ export type TerminalState = {
 
 type TerminalWriter = (line?: string) => void;
 
-const knownCommands = ["pwd", "ls", "dir", "cd", "mkdir", "touch", "echo", "cat", "type", "cp", "mv", "rm", "man", "git", "help"];
+const knownCommands = ["pwd", "ls", "dir", "cd", "mkdir", "touch", "echo", "cat", "type", "cp", "mv", "rm", "rmdir", "man", "git", "help", "clear", "cls"];
 
 export function createBaseTerminalState(): TerminalState {
   return {
@@ -42,7 +42,7 @@ export function executeTerminalCommand(state: TerminalState, input: string): Ter
   const args = tokens.slice(1);
 
   if (command === "clear" || command === "cls") {
-    return { ...state, transcript: [] };
+    return { ...state, transcript: [], history: [...state.history, command] };
   }
 
   const entries = { ...state.entries };
@@ -94,6 +94,9 @@ export function executeTerminalCommand(state: TerminalState, input: string): Ter
       case "rm":
         executeRm(args, cwd, entries, fail);
         break;
+      case "rmdir":
+        executeRmdir(args, cwd, entries, fail);
+        break;
       case "man":
         executeMan(args, write);
         break;
@@ -122,16 +125,34 @@ function executeHelp(write: TerminalWriter) {
   write("cp source destination : copier");
   write("mv source destination : déplacer ou renommer");
   write("rm fichier, rm -r dossier : supprimer");
+  write("rmdir dossier : supprimer un dossier vide");
+  write("clear : nettoyer l'affichage du terminal");
 }
 
 function executeLs(args: string[], cwd: string, entries: Record<string, FsEntry>, write: TerminalWriter) {
   const options = args.filter((arg) => arg.startsWith("-"));
   const paths = args.filter((arg) => !arg.startsWith("-"));
-  const target = normalizePath(paths[0] ?? ".", cwd);
-  const entry = entries[target];
+  const invalidOption = options.find((option) => !/^-[al]+$/.test(option));
+  if (invalidOption) {
+    write(`ls: option non reconnue '${invalidOption}'. Options disponibles : -l, -a, -la`);
+    return;
+  }
   const includeHidden = options.some((option) => option.includes("a"));
   const longFormat = options.some((option) => option.includes("l"));
+  const targets = paths.length ? paths : ["."];
 
+  for (const [index, rawPath] of targets.entries()) {
+    const target = normalizePath(rawPath, cwd);
+    if (targets.length > 1) {
+      if (index > 0) write("");
+      write(`${rawPath}:`);
+    }
+    writeLsTarget(target, includeHidden, longFormat, entries, write);
+  }
+}
+
+function writeLsTarget(target: string, includeHidden: boolean, longFormat: boolean, entries: Record<string, FsEntry>, write: TerminalWriter) {
+  const entry = entries[target];
   if (!entry) {
     write(`ls: impossible d'accéder à '${target}' : dossier ou fichier introuvable`);
     return;
@@ -156,6 +177,10 @@ function executeLs(args: string[], cwd: string, entries: Record<string, FsEntry>
 }
 
 function executeCd(args: string[], cwd: string, entries: Record<string, FsEntry>, fail: (message: string) => void) {
+  if (args.length > 1) {
+    fail("cd: trop d'arguments");
+    return cwd;
+  }
   const target = normalizePath(args[0] ?? "~", cwd);
   if (entries[target]?.type === "dir") {
     return target;
@@ -170,11 +195,21 @@ function executeCd(args: string[], cwd: string, entries: Record<string, FsEntry>
 
 function executeMkdir(args: string[], cwd: string, entries: Record<string, FsEntry>, fail: (message: string) => void) {
   const recursive = args.includes("-p");
+  const invalidOption = args.find((token) => token.startsWith("-") && token !== "-p");
+  if (invalidOption) {
+    fail(`mkdir: option non reconnue '${invalidOption}'. Option disponible : -p`);
+    return;
+  }
   const paths = args.filter((token) => token !== "-p");
   if (!paths.length) {
     fail("mkdir: indique le nom du dossier à créer. Exemple : mkdir but-prepa");
+    return;
   }
   for (const path of paths) {
+    if (!path.trim()) {
+      fail("mkdir: nom de dossier vide");
+      continue;
+    }
     const fullPath = normalizePath(path, cwd);
     const parent = dirname(fullPath);
     if (entries[fullPath]) {
@@ -189,7 +224,8 @@ function executeMkdir(args: string[], cwd: string, entries: Record<string, FsEnt
       continue;
     }
     if (recursive) {
-      ensureDirectory(entries, fullPath);
+      const error = ensureDirectory(entries, fullPath);
+      if (error) fail(`mkdir: impossible de créer '${path}' : ${error}`);
     } else {
       entries[fullPath] = { type: "dir" };
     }
@@ -199,11 +235,18 @@ function executeMkdir(args: string[], cwd: string, entries: Record<string, FsEnt
 function executeTouch(args: string[], cwd: string, entries: Record<string, FsEntry>, fail: (message: string) => void) {
   if (!args.length) {
     fail("touch: indique le nom du fichier à créer. Exemple : touch notes.txt");
+    return;
   }
   for (const path of args) {
+    if (!path.trim()) {
+      fail("touch: nom de fichier vide");
+      continue;
+    }
     const fullPath = normalizePath(path, cwd);
     if (!isDir(entries, dirname(fullPath))) {
       fail(`touch: impossible de créer '${path}' : dossier parent introuvable`);
+    } else if (entries[fullPath]?.type === "dir") {
+      fail(`touch: impossible de créer '${path}' : un dossier porte déjà ce nom`);
     } else {
       entries[fullPath] = { type: "file", content: entries[fullPath]?.type === "file" ? entries[fullPath].content : "" };
     }
@@ -230,6 +273,10 @@ function executeEcho(tokens: string[], cwd: string, entries: Record<string, FsEn
     write(`echo: impossible d'écrire dans '${targetRaw}' : dossier parent introuvable`);
     return;
   }
+  if (entries[target]?.type === "dir") {
+    write(`echo: impossible d'écrire dans '${targetRaw}' : c'est un dossier`);
+    return;
+  }
 
   const previous = entries[target]?.type === "file" ? entries[target].content : "";
   entries[target] = { type: "file", content: append ? `${previous}${content}\n` : `${content}\n` };
@@ -241,12 +288,15 @@ function executeCat(command: string, args: string[], cwd: string, entries: Recor
   }
   if (!args.length) {
     fail("cat: indique le fichier à afficher. Exemple : cat commandes.txt");
+    return;
   }
   for (const path of args) {
     const fullPath = normalizePath(path, cwd);
     const entry = entries[fullPath];
     if (entry?.type === "file") {
       write(entry.content.trimEnd());
+    } else if (entry?.type === "dir") {
+      fail(`cat: ${path}: est un dossier`);
     } else {
       fail(`cat: ${path}: fichier introuvable`);
     }
@@ -290,23 +340,30 @@ function executeMv(args: string[], cwd: string, entries: Record<string, FsEntry>
     if (!isDir(entries, dirname(dest))) {
       fail(`mv: impossible d'écrire vers '${destRaw}' : dossier parent introuvable`);
     } else {
-      entries[dest] = sourceEntry;
-      delete entries[source];
+      moveEntry(entries, source, dest, sourceEntry);
     }
   }
 }
 
 function executeRm(args: string[], cwd: string, entries: Record<string, FsEntry>, fail: (message: string) => void) {
-  const recursive = args.includes("-r") || args.includes("-rf") || args.includes("-fr");
+  const recursive = args.includes("-r") || args.includes("-R") || args.includes("-rf") || args.includes("-fr") || args.includes("--recursive");
+  const invalidOption = args.find((token) => token.startsWith("-") && !["-r", "-R", "-rf", "-fr", "--recursive"].includes(token));
+  if (invalidOption) {
+    fail(`rm: option non reconnue '${invalidOption}'. Option disponible : -r`);
+    return;
+  }
   const paths = args.filter((token) => !token.startsWith("-"));
   if (!paths.length) {
     fail("rm: indique quoi supprimer. Exemple : rm fichier.txt");
+    return;
   }
   for (const path of paths) {
     const fullPath = normalizePath(path, cwd);
     const entry = entries[fullPath];
     if (!entry) {
       fail(`rm: ${path}: introuvable`);
+    } else if (fullPath === "/" || fullPath === "/home" || fullPath === "/home/student") {
+      fail(`rm: ${path}: dossier protégé dans ce simulateur`);
     } else if (entry.type === "dir" && !recursive) {
       fail(`rm: ${path}: est un dossier, ajoute -r si c'est volontaire`);
     } else {
@@ -315,6 +372,33 @@ function executeRm(args: string[], cwd: string, entries: Record<string, FsEntry>
           delete entries[key];
         }
       }
+    }
+  }
+}
+
+function executeRmdir(args: string[], cwd: string, entries: Record<string, FsEntry>, fail: (message: string) => void) {
+  const invalidOption = args.find((token) => token.startsWith("-"));
+  if (invalidOption) {
+    fail(`rmdir: option non reconnue '${invalidOption}'`);
+    return;
+  }
+  if (!args.length) {
+    fail("rmdir: indique le dossier vide à supprimer. Exemple : rmdir test");
+    return;
+  }
+  for (const path of args) {
+    const fullPath = normalizePath(path, cwd);
+    const entry = entries[fullPath];
+    if (!entry) {
+      fail(`rmdir: ${path}: dossier introuvable`);
+    } else if (entry.type !== "dir") {
+      fail(`rmdir: ${path}: ce n'est pas un dossier`);
+    } else if (fullPath === "/" || fullPath === "/home" || fullPath === "/home/student") {
+      fail(`rmdir: ${path}: dossier protégé dans ce simulateur`);
+    } else if (Object.keys(entries).some((key) => dirname(key) === fullPath && key !== fullPath)) {
+      fail(`rmdir: impossible de supprimer '${path}' : le dossier n'est pas vide`);
+    } else {
+      delete entries[fullPath];
     }
   }
 }
@@ -392,8 +476,12 @@ function ensureDirectory(entries: Record<string, FsEntry>, path: string) {
   let current = "";
   for (const part of parts) {
     current += `/${part}`;
+    if (entries[current]?.type === "file") {
+      return `'${shortPath(current)}' existe déjà comme fichier`;
+    }
     entries[current] = entries[current] ?? { type: "dir" };
   }
+  return "";
 }
 
 function isDir(entries: Record<string, FsEntry>, path: string) {
@@ -413,4 +501,20 @@ function basename(path: string) {
 
 function formatEntryLine(path: string, entry: FsEntry) {
   return `${entry.type === "dir" ? "d" : "-"} ${basename(path)}`;
+}
+
+function moveEntry(entries: Record<string, FsEntry>, source: string, dest: string, sourceEntry: FsEntry) {
+  if (sourceEntry.type === "file") {
+    entries[dest] = sourceEntry;
+    delete entries[source];
+    return;
+  }
+
+  const movingEntries = Object.entries(entries).filter(([path]) => path === source || path.startsWith(`${source}/`));
+  for (const [path] of movingEntries) {
+    delete entries[path];
+  }
+  for (const [path, entry] of movingEntries) {
+    entries[path.replace(source, dest)] = entry;
+  }
 }

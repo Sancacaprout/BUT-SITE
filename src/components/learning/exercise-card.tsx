@@ -57,7 +57,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const guidance = getExerciseGuidance(exercise);
 
   return (
-    <article id={exercise.id} className="rounded-lg border border-line bg-surface p-5 shadow-sm">
+    <article id={exercise.id} className="content-card rounded-lg border border-line bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +90,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
                 type="button"
                 key={option.value}
                 onClick={() => setExerciseStatus(exercise.id, option.value)}
-                className={`inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition ${
+                className={`interactive-button inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition ${
                   active ? option.activeClassName : option.inactiveClassName
                 }`}
               >
@@ -128,7 +128,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
             </p>
             <Link
               href={`/corrections?focus=${exercise.correctionId}#${exercise.correctionId}`}
-              className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-ink px-3 text-sm font-medium text-ink-contrast hover:bg-ink-strong"
+              className="interactive-button mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-ink px-3 text-sm font-medium text-ink-contrast hover:bg-ink-strong"
             >
               <ExternalLink size={16} aria-hidden="true" />
               Voir la correction

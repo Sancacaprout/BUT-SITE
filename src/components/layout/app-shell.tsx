@@ -4,13 +4,13 @@ import {
   BarChart3,
   BookOpen,
   CheckCircle2,
-  ClipboardCheck,
   FileText,
   Home,
+  LibraryBig,
   Rocket,
   Search,
   Settings,
-  Wrench,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,11 +19,11 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 const navItems = [
   { href: "/", label: "Accueil", icon: Home },
+  { href: "/learn", label: "Cours", icon: LibraryBig },
+  { href: "/sae", label: "SAE", icon: Sparkles },
   { href: "/dashboard", label: "Tableau", icon: BarChart3 },
-  { href: "/week", label: "Semaines", icon: BookOpen },
   { href: "/corrections", label: "Corrections", icon: FileText },
-  { href: "/project", label: "Projets", icon: Wrench },
-  { href: "/checkpoint", label: "Bilans", icon: ClipboardCheck },
+  { href: "/week", label: "Semaines", icon: BookOpen },
 ];
 
 function Navigation() {

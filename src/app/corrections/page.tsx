@@ -10,7 +10,7 @@ export default function CorrectionsPage() {
           <p className="font-mono text-sm text-accent-strong">Corrections</p>
           <h1 className="mt-2 text-4xl font-semibold text-foreground">Corrections</h1>
           <p className="mt-3 max-w-3xl text-lg leading-8 text-muted-foreground">
-            Retrouve la solution de chaque exercice, son raisonnement et les pièges à éviter.
+            Retrouve les solutions des anciennes semaines et des nouveaux cours à la demande, avec filtres par cours, domaine et difficulté.
           </p>
         </div>
         <aside className="rounded-lg border border-line bg-amber-soft p-5 shadow-sm">

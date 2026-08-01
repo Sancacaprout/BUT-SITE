@@ -13,6 +13,10 @@ export default function WeeksIndexPage() {
         </p>
       </section>
 
+      <div className="mt-6 rounded-lg border border-accent/30 bg-accent-soft p-4 text-sm leading-6 text-foreground">
+        Ancien parcours semaine par semaine. Le nouveau coeur du site est la bibliothèque de cours à la demande :{" "}
+        <Link href="/learn" className="font-semibold text-accent-strong hover:text-accent">ouvrir /learn</Link>.
+      </div>
       <section className="mt-8 grid gap-5">
         {weeks.map((week) => (
           <article

@@ -132,6 +132,35 @@ select {
   font: inherit;
 }
 
+button,
+a,
+summary,
+.interactive-button {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+button:not(:disabled):active,
+a:active,
+.interactive-button:not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
 ::selection {
   background: var(--accent-soft);
   color: var(--foreground);
@@ -163,6 +192,7 @@ select {
   background: linear-gradient(135deg, #16a34a, #166534);
   border-color: #15803d;
   color: #ffffff;
+  animation: status-pop 420ms ease both;
 }
 
 .status-review {
@@ -175,6 +205,7 @@ select {
   background: linear-gradient(135deg, #f59e0b, #c2410c);
   border-color: #c2410c;
   color: #ffffff;
+  animation: status-wiggle 360ms ease both;
 }
 
 .status-stuck {
@@ -187,6 +218,7 @@ select {
   background: linear-gradient(135deg, #e11d48, #991b1b);
   border-color: #be123c;
   color: #ffffff;
+  animation: status-wiggle 360ms ease both;
 }
 
 [data-theme="dark"] .status-done {
@@ -205,4 +237,128 @@ select {
   background: #351017;
   border-color: #be123c;
   color: #fda4af;
+}
+
+.content-card {
+  animation: card-enter 280ms ease both;
+}
+
+.feedback-card {
+  animation: feedback-enter 220ms ease both;
+}
+
+.feedback-success {
+  animation: feedback-enter 220ms ease both, success-glow 900ms ease 80ms both;
+}
+
+.feedback-warning {
+  animation: feedback-enter 220ms ease both, warning-nudge 380ms ease 80ms both;
+}
+
+.terminal-line-enter {
+  animation: terminal-line-enter 180ms ease both;
+}
+
+.terminal-input {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.terminal-input:focus-within {
+  border-color: color-mix(in oklab, var(--accent-strong) 70%, white);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-strong) 22%, transparent);
+  background: color-mix(in oklab, var(--code) 82%, white 6%);
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes feedback-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes success-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--success-strong) 36%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes warning-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes status-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes status-wiggle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-2px);
+  }
+  70% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes terminal-line-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }
